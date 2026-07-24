@@ -24,3 +24,8 @@
 
 **Learning:** When using visual predictive indicators like ghost progress bars, synchronizing their color with the specific target milestone grade (e.g., yellow for lower-tier passing grades C and D, cyan/accent for higher-tier grades B, A, A+) provides instant contextual cues that align directly with the user's focus and expectations.
 **Action:** Always map predictive visual elements to the exact contextual design system colors of their target outcome.
+
+## 2025-07-24 - Conditional Focus-Within Keyboard Interaction Hints
+
+**Learning:** To maintain a minimal, clean terminal aesthetic without sacrificing keyboard discoverability, focus-driven hints (like [SHIFT + ↕ TO ±10]) can be progressively disclosed. Revealing hints using CSS `:focus-within` on parent input groups only when the user interacts with the input ensures help is provided precisely when needed.
+**Action:** Use CSS `:focus-within` on input parent elements to reveal localized shortcut and keyboard interaction tips dynamically.
