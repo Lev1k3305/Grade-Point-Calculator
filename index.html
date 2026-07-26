@@ -63,15 +63,28 @@
         margin-bottom: 8px;
         text-transform: uppercase;
       }
-      .input-hint {
+      .label-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .label-container label {
+        margin-bottom: 0;
+      }
+      .shift-hint {
         font-size: 0.7rem;
         color: var(--dim);
-        opacity: 0;
-        transition: opacity 0.3s ease;
         text-transform: uppercase;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.3s ease,
+          visibility 0.3s ease;
       }
-      .input-group:focus-within .input-hint {
+      .input-group:focus-within .shift-hint {
         opacity: 1;
+        visibility: visible;
       }
       input {
         width: 100%;
@@ -346,13 +359,13 @@
       </div>
       <h1>Grade Calculator</h1>
       <div class="input-group">
-        <label for="score">
-          <span>
+        <div class="label-container">
+          <label for="score">
             Score (0-100)
             <span style="color: var(--pink)" aria-hidden="true">*</span>
-          </span>
-          <span class="input-hint" aria-hidden="true">[SHIFT + ↕ TO ±10]</span>
-        </label>
+          </label>
+          <span class="shift-hint" aria-hidden="true">[SHIFT + ↕ TO ±10]</span>
+        </div>
         <input
           type="number"
           id="score"
@@ -565,6 +578,7 @@
             res.textContent = "--";
             res.setAttribute("aria-label", "Grade: None");
             stabilityFill.removeAttribute("aria-valuetext");
+            stabilityFill.removeAttribute("aria-valuenow");
             status.textContent = "";
             copyBtn.classList.add("hidden");
             copyShortcut.classList.add("hidden");
@@ -578,6 +592,7 @@
             res.textContent = "--";
             res.setAttribute("aria-label", "Grade: None");
             stabilityFill.removeAttribute("aria-valuetext");
+            stabilityFill.removeAttribute("aria-valuenow");
             status.textContent = "";
             copyBtn.classList.add("hidden");
             copyShortcut.classList.add("hidden");
@@ -593,6 +608,7 @@
           res.textContent = "--";
           res.setAttribute("aria-label", "Grade: None");
           stabilityFill.removeAttribute("aria-valuetext");
+          stabilityFill.removeAttribute("aria-valuenow");
           status.textContent = "";
           copyBtn.classList.add("hidden");
           stabilityFill.style.width = "0%";

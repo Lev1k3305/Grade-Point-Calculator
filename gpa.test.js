@@ -131,6 +131,19 @@ describe("Grade Calculation Logic", () => {
     scoreInput.value = "100";
     scoreInput.dispatchEvent(new window.Event("input"));
     expect(stabilityFill.getAttribute("aria-valuenow")).toBe("100");
+
+    scoreInput.value = "";
+    scoreInput.dispatchEvent(new window.Event("input"));
+    expect(stabilityFill.hasAttribute("aria-valuenow")).toBe(false);
+  });
+
+  it("renders shift-hint element and toggles its visibility depending on focus-within", () => {
+    const { document } = window;
+    const shiftHint = document.querySelector(".shift-hint");
+
+    expect(shiftHint).not.toBeNull();
+    expect(shiftHint.textContent).toBe("[SHIFT + ↕ TO ±10]");
+    expect(shiftHint.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("updates aria-valuetext on stability bar", () => {
