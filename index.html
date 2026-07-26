@@ -55,11 +55,23 @@
         color: #fff;
       }
       label {
-        display: block;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         font-size: 0.7rem;
         color: var(--accent);
         margin-bottom: 8px;
         text-transform: uppercase;
+      }
+      .input-hint {
+        font-size: 0.7rem;
+        color: var(--dim);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        text-transform: uppercase;
+      }
+      .input-group:focus-within .input-hint {
+        opacity: 1;
       }
       input {
         width: 100%;
@@ -335,8 +347,11 @@
       <h1>Grade Calculator</h1>
       <div class="input-group">
         <label for="score">
-          Score (0-100)
-          <span style="color: var(--pink)" aria-hidden="true">*</span>
+          <span>
+            Score (0-100)
+            <span style="color: var(--pink)" aria-hidden="true">*</span>
+          </span>
+          <span class="input-hint" aria-hidden="true">[SHIFT + ↕ TO ±10]</span>
         </label>
         <input
           type="number"

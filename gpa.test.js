@@ -674,4 +674,12 @@ describe("Grade Calculation Logic", () => {
     expect(err.textContent).toBe("SYSTEM_ERROR: Score is required");
     expect(scoreInput.getAttribute("aria-invalid")).toBe("true");
   });
+
+  it("displays the Shift input helper hint inside .input-group with proper attributes", () => {
+    const { document } = window;
+    const inputHint = document.querySelector(".input-group .input-hint");
+    expect(inputHint).not.toBeNull();
+    expect(inputHint.textContent).toContain("[SHIFT + ↕ TO ±10]");
+    expect(inputHint.getAttribute("aria-hidden")).toBe("true");
+  });
 });
