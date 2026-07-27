@@ -216,12 +216,12 @@
         text-transform: uppercase;
         transition: all 0.3s ease;
       }
-      .btn:hover {
+      .btn:not(:disabled):hover {
         background: var(--pink);
         color: #fff;
         box-shadow: 0 0 10px var(--pink);
       }
-      .btn:active {
+      .btn:not(:disabled):active {
         transform: scale(0.98);
       }
       .btn:disabled {
@@ -364,7 +364,9 @@
             Score (0-100)
             <span style="color: var(--pink)" aria-hidden="true">*</span>
           </label>
-          <span class="shift-hint" aria-hidden="true">[SHIFT + ↕ TO ±10]</span>
+          <span class="shift-hint input-hint" aria-hidden="true"
+            >[SHIFT + ↕ TO ±10]</span
+          >
         </div>
         <input
           type="number"
@@ -633,8 +635,18 @@
           res.setAttribute("aria-label", `Grade: ${humanGrade}`);
 
           if (grade !== oldGrade && grade !== "--" && res.animate) {
+            const computedColor = window.getComputedStyle(res).color;
             res.animate(
-              [{ transform: "scale(1.1)" }, { transform: "scale(1)" }],
+              [
+                {
+                  transform: "scale(1.1)",
+                  textShadow: `0 0 20px ${computedColor}`,
+                },
+                {
+                  transform: "scale(1)",
+                  textShadow: `0 0 10px ${computedColor}`,
+                },
+              ],
               {
                 duration: 200,
                 easing: "ease-out",
@@ -860,7 +872,10 @@
         }
       });
 
-      btn.addEventListener("click", () => validate(true));
+      btn.addEventListener("click", () => {
+        triggerPulse(btn);
+        validate(true);
+      });
 
       copyBtn.addEventListener("click", () => {
         if (res.textContent === "--" || isAlreadyCopied) return;
