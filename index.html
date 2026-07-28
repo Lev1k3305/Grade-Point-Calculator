@@ -852,6 +852,7 @@
       });
 
       calcShortcut.addEventListener("click", () => {
+        triggerPulse(calcShortcut);
         if (scoreInput.getAttribute("aria-invalid") === "true") {
           triggerShake(scoreInput);
         } else {
@@ -861,16 +862,19 @@
       });
 
       copyShortcut.addEventListener("click", () => {
+        triggerPulse(copyShortcut);
         copyBtn.click();
         scoreInput.focus();
       });
 
       resetShortcut.addEventListener("click", () => {
+        triggerPulse(resetShortcut);
         updateInput("");
       });
 
       goalShortcut.addEventListener("click", () => {
         if (currentNextGoal) {
+          triggerPulse(goalShortcut);
           updateInput(currentNextGoal.limit);
         }
       });

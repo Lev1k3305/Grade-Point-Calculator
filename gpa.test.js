@@ -742,4 +742,41 @@ describe("Grade Calculation Logic", () => {
       { duration: 200, easing: "ease-out" },
     );
   });
+
+  it("triggers visual pulse animation on click of shortcut buttons", () => {
+    const { document } = window;
+    const calcShortcut = document.getElementById("calc-shortcut");
+    const resetShortcut = document.getElementById("reset-shortcut");
+    const copyShortcut = document.getElementById("copy-shortcut");
+    const goalShortcut = document.getElementById("goal-shortcut");
+
+    // Mock clipboard
+    window.navigator.clipboard = {
+      writeText: vi.fn(() => Promise.resolve()),
+    };
+
+    // Polyfill/mock animate on elements
+    calcShortcut.animate = vi.fn();
+    resetShortcut.animate = vi.fn();
+    copyShortcut.animate = vi.fn();
+    goalShortcut.animate = vi.fn();
+
+    // Trigger click on reset shortcut
+    resetShortcut.click();
+    expect(resetShortcut.animate).toHaveBeenCalled();
+
+    // Set a valid score first to unhide the copy and goal shortcuts
+    const scoreInput = document.getElementById("score");
+    scoreInput.value = "85";
+    scoreInput.dispatchEvent(new window.Event("input"));
+
+    copyShortcut.click();
+    expect(copyShortcut.animate).toHaveBeenCalled();
+
+    goalShortcut.click();
+    expect(goalShortcut.animate).toHaveBeenCalled();
+
+    calcShortcut.click();
+    expect(calcShortcut.animate).toHaveBeenCalled();
+  });
 });
