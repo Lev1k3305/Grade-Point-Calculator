@@ -216,17 +216,20 @@
         text-transform: uppercase;
         transition: all 0.3s ease;
       }
-      .btn:hover {
+      .btn:hover:not(:disabled) {
         background: var(--pink);
         color: #fff;
         box-shadow: 0 0 10px var(--pink);
       }
-      .btn:active {
+      .btn:active:not(:disabled) {
         transform: scale(0.98);
       }
       .btn:disabled {
         cursor: not-allowed;
         opacity: 0.5;
+        background: transparent;
+        color: var(--pink);
+        box-shadow: none;
       }
       .btn:focus-visible {
         outline: 2px solid var(--accent);
@@ -364,7 +367,9 @@
             Score (0-100)
             <span style="color: var(--pink)" aria-hidden="true">*</span>
           </label>
-          <span class="shift-hint" aria-hidden="true">[SHIFT + ↕ TO ±10]</span>
+          <span class="shift-hint input-hint" aria-hidden="true"
+            >[SHIFT + ↕ TO ±10]</span
+          >
         </div>
         <input
           type="number"
@@ -407,7 +412,7 @@
         <p id="err" class="error" role="alert"></p>
       </div>
       <button class="btn" id="btn">Calculate</button>
-      <div class="shortcuts" aria-label="Quick actions">
+      <div class="shortcuts" role="group" aria-label="Quick actions">
         <button
           id="calc-shortcut"
           class="status-link"
@@ -860,7 +865,10 @@
         }
       });
 
-      btn.addEventListener("click", () => validate(true));
+      btn.addEventListener("click", () => {
+        triggerPulse(btn);
+        validate(true);
+      });
 
       copyBtn.addEventListener("click", () => {
         if (res.textContent === "--" || isAlreadyCopied) return;
