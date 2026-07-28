@@ -695,4 +695,51 @@ describe("Grade Calculation Logic", () => {
     expect(inputHint.textContent).toContain("[SHIFT + ↕ TO ±10]");
     expect(inputHint.getAttribute("aria-hidden")).toBe("true");
   });
+
+  it("triggers visual pulse animation on Calculate button when clicked", () => {
+    const { document } = window;
+    const btn = document.getElementById("btn");
+
+    // Polyfill/mock animate
+    btn.animate = vi.fn();
+
+    btn.click();
+    expect(btn.animate).toHaveBeenCalledWith(
+      [
+        { transform: "scale(1)", filter: "brightness(1)" },
+        { transform: "scale(1.1)", filter: "brightness(1.5)" },
+        { transform: "scale(1)", filter: "brightness(1)" },
+      ],
+      { duration: 200, easing: "ease-out" },
+    );
+  });
+
+  it("triggers grade result change animation with dynamic color text-shadow", () => {
+    const { document } = window;
+    const scoreInput = document.getElementById("score");
+    const res = document.getElementById("res");
+
+    // Mock getComputedStyle for res element
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      color: "rgb(0, 243, 255)",
+    });
+
+    res.animate = vi.fn();
+
+    // Initial state setup to be able to change grade
+    scoreInput.value = "50";
+    scoreInput.dispatchEvent(new window.Event("input"));
+
+    // Changing grade
+    scoreInput.value = "90";
+    scoreInput.dispatchEvent(new window.Event("input"));
+
+    expect(res.animate).toHaveBeenCalledWith(
+      [
+        { transform: "scale(1.1)", textShadow: "0 0 20px rgb(0, 243, 255)" },
+        { transform: "scale(1)", textShadow: "0 0 10px rgb(0, 243, 255)" },
+      ],
+      { duration: 200, easing: "ease-out" },
+    );
+  });
 });

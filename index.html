@@ -216,12 +216,12 @@
         text-transform: uppercase;
         transition: all 0.3s ease;
       }
-      .btn:hover:not(:disabled) {
+      .btn:not(:disabled):hover {
         background: var(--pink);
         color: #fff;
         box-shadow: 0 0 10px var(--pink);
       }
-      .btn:active:not(:disabled) {
+      .btn:not(:disabled):active {
         transform: scale(0.98);
       }
       .btn:disabled {
@@ -638,8 +638,18 @@
           res.setAttribute("aria-label", `Grade: ${humanGrade}`);
 
           if (grade !== oldGrade && grade !== "--" && res.animate) {
+            const computedColor = window.getComputedStyle(res).color;
             res.animate(
-              [{ transform: "scale(1.1)" }, { transform: "scale(1)" }],
+              [
+                {
+                  transform: "scale(1.1)",
+                  textShadow: `0 0 20px ${computedColor}`,
+                },
+                {
+                  transform: "scale(1)",
+                  textShadow: `0 0 10px ${computedColor}`,
+                },
+              ],
               {
                 duration: 200,
                 easing: "ease-out",
