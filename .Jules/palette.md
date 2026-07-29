@@ -29,3 +29,8 @@
 
 **Learning:** Adding helpful interaction helper hints like `[SHIFT + ↕ TO ±10]` next to primary input labels dramatically reduces keyboard-navigation friction. By coupling focus-within triggers with CSS transition/opacity, we keep the UI uncluttered until the moment of focus, presenting helpful hints contextually.
 **Action:** Use CSS `:focus-within` on parent containers to reveal context-specific keyboard layout reminders, and keep them hidden visually (but accessible or clean) when not in active use.
+
+## 2025-07-29 - Preventing Jarring Premature Validation with aria-invalid
+
+**Learning:** Native CSS `:invalid` selector immediately styles required inputs as invalid on initial load or while the user is actively clearing/typing, creating a jarring, hostile UX. Decoupling visual invalidation styles from `:invalid` and binding them to `aria-invalid="true"` (which is programmatically controlled on form submission) maintains a welcoming and stress-free user journey.
+**Action:** Always prefer `input[aria-invalid="true"]` over `input:invalid` for visual validation styling in form fields, and toggle `aria-invalid` state only during submission or explicit validation checks.
