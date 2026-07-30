@@ -482,6 +482,7 @@
 
       let currentNextGoal = null;
       let isAlreadyCopied = false;
+      let copyTimeoutId = null;
 
       const triggerShake = (el) => {
         if (el && el.animate) {
@@ -574,6 +575,10 @@
         isAlreadyCopied = false;
         copyBtn.textContent = "[COPY]";
         copyBtn.setAttribute("aria-label", "Copy grade to clipboard");
+        if (copyTimeoutId) {
+          clearTimeout(copyTimeoutId);
+          copyTimeoutId = null;
+        }
 
         if (val === "") {
           if (isExplicitSubmit) {
@@ -885,6 +890,9 @@
         const computedColor = window.getComputedStyle(res).color;
         navigator.clipboard.writeText(res.textContent).then(() => {
           isAlreadyCopied = true;
+          if (copyTimeoutId) {
+            clearTimeout(copyTimeoutId);
+          }
           if (res.animate) {
             res.animate(
               [
@@ -907,16 +915,28 @@
 
           const originalText = copyBtn.textContent;
           const originalAria = copyBtn.getAttribute("aria-label");
+          const originalShortcutText = copyShortcut.textContent;
+          const originalShortcutAria = copyShortcut.getAttribute("aria-label");
+
           copyBtn.textContent = "[COPIED]";
           copyBtn.setAttribute("aria-label", "Copied to clipboard");
+          copyShortcut.textContent = "[C] COPIED";
+          copyShortcut.setAttribute("aria-label", "Grade copied to clipboard");
 
-          setTimeout(() => {
+          copyTimeoutId = setTimeout(() => {
             copyBtn.textContent = originalText;
+            copyShortcut.textContent = originalShortcutText;
             isAlreadyCopied = false;
+            copyTimeoutId = null;
             if (originalAria) {
               copyBtn.setAttribute("aria-label", originalAria);
             } else {
               copyBtn.removeAttribute("aria-label");
+            }
+            if (originalShortcutAria) {
+              copyShortcut.setAttribute("aria-label", originalShortcutAria);
+            } else {
+              copyShortcut.removeAttribute("aria-label");
             }
           }, 1500);
         });

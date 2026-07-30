@@ -29,3 +29,8 @@
 
 **Learning:** Adding helpful interaction helper hints like `[SHIFT + ↕ TO ±10]` next to primary input labels dramatically reduces keyboard-navigation friction. By coupling focus-within triggers with CSS transition/opacity, we keep the UI uncluttered until the moment of focus, presenting helpful hints contextually.
 **Action:** Use CSS `:focus-within` on parent containers to reveal context-specific keyboard layout reminders, and keep them hidden visually (but accessible or clean) when not in active use.
+
+## 2025-07-30 - Multi-Element Transient Feedback and State Integrity
+
+**Learning:** When transient action feedback (e.g., successful clipboard copy feedback) is shown across multiple elements in the UI (e.g., both a dynamic button and a static keyboard shortcut helper text), we must ensure that all elements receive synchronized state updates simultaneously. Standardizing a centralized timeout/timer block prevents dangling states and keeps the ARIA labels and text content in sync.
+**Action:** Always clean up active feedback timeout registers and restore the original text/ARIA attributes across all synchronized feedback elements immediately upon any new user input.

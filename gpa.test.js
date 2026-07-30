@@ -742,4 +742,33 @@ describe("Grade Calculation Logic", () => {
       { duration: 200, easing: "ease-out" },
     );
   });
+
+  it("manages copy feedback timeout and resets states on input change", async () => {
+    const { document } = window;
+    const scoreInput = document.getElementById("score");
+    const copyBtn = document.getElementById("copy-btn");
+    const copyShortcut = document.getElementById("copy-shortcut");
+
+    // Mock clipboard
+    window.navigator.clipboard = {
+      writeText: vi.fn(() => Promise.resolve()),
+    };
+
+    scoreInput.value = "90";
+    scoreInput.dispatchEvent(new window.Event("input"));
+
+    copyBtn.click();
+    // Wait for the clipboard promise to resolve
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(copyBtn.textContent).toBe("[COPIED]");
+    expect(copyShortcut.textContent).toBe("[C] COPIED");
+
+    // Clear timeout / reset state immediately on input change
+    scoreInput.value = "80";
+    scoreInput.dispatchEvent(new window.Event("input"));
+
+    expect(copyBtn.textContent).toBe("[COPY]");
+    expect(copyShortcut.textContent).toBe("[C] COPY [A]");
+  });
 });
