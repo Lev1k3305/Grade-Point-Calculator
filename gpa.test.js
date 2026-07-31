@@ -524,6 +524,20 @@ describe("Grade Calculation Logic", () => {
     expect(scoreInput.classList.contains("status-fail")).toBe(true);
   });
 
+  it("synchronizes the input border color using status classes when unfocused", () => {
+    const { document } = window;
+    const scoreInput = document.getElementById("score");
+
+    // Setup input with status-good
+    scoreInput.value = "95";
+    scoreInput.dispatchEvent(new window.Event("input"));
+    expect(scoreInput.classList.contains("status-good")).toBe(true);
+
+    // Blur input (remove focus)
+    scoreInput.blur();
+    expect(scoreInput.classList.contains("status-good")).toBe(true);
+  });
+
   it("updates input via updateInput helper", () => {
     const { document, window: win } = window;
     const scoreInput = document.getElementById("score");
