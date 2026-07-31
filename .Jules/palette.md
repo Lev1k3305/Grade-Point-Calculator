@@ -34,3 +34,8 @@
 
 **Learning:** When transient action feedback (e.g., successful clipboard copy feedback) is shown across multiple elements in the UI (e.g., both a dynamic button and a static keyboard shortcut helper text), we must ensure that all elements receive synchronized state updates simultaneously. Standardizing a centralized timeout/timer block prevents dangling states and keeps the ARIA labels and text content in sync.
 **Action:** Always clean up active feedback timeout registers and restore the original text/ARIA attributes across all synchronized feedback elements immediately upon any new user input.
+
+## 2025-08-05 - Inline Clear Button Micro-UX
+
+**Learning:** Implementing an inline clear button (`#clear-btn`) inside a relative `.input-wrapper` container offers an incredibly satisfying, one-click way for users to reset their numeric score input. By ensuring it remains completely hidden until a value exists, and automatically returning focus back to the input upon click, user flow is kept continuous and smooth.
+**Action:** Use absolute positioning and standard overlay techniques to add a subtle clear button to text/number inputs, ensuring it uses `aria-label` and `title` to maintain accessibility for screen reader and keyboard-only users.
