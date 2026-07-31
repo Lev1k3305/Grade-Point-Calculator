@@ -109,19 +109,28 @@
         border-color: var(--accent);
         box-shadow: 0 0 10px var(--accent);
       }
+      input.status-good {
+        border-color: var(--accent);
+      }
       input.status-good:focus {
         border-color: var(--accent);
         box-shadow: 0 0 10px var(--accent);
+      }
+      input.status-ok {
+        border-color: #f1c40f;
       }
       input.status-ok:focus {
         border-color: #f1c40f;
         box-shadow: 0 0 10px #f1c40f;
       }
+      input.status-fail {
+        border-color: var(--pink);
+      }
       input.status-fail:focus {
         border-color: var(--pink);
         box-shadow: 0 0 10px var(--pink);
       }
-      input:invalid {
+      input[aria-invalid="true"] {
         border-color: var(--pink);
       }
       .stability-bar {
