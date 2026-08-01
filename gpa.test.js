@@ -785,4 +785,30 @@ describe("Grade Calculation Logic", () => {
     expect(copyBtn.textContent).toBe("[COPY]");
     expect(copyShortcut.textContent).toBe("[C] COPY [A]");
   });
+
+  it("manages clear-btn visibility and actions", () => {
+    const { document } = window;
+    const scoreInput = document.getElementById("score");
+    const clearBtn = document.getElementById("clear-btn");
+
+    expect(clearBtn).not.toBeNull();
+    expect(clearBtn.getAttribute("aria-label")).toBe("Clear score input");
+    expect(clearBtn.getAttribute("title")).toBe("Clear score input");
+
+    // Initially or when empty, clearBtn should be hidden
+    scoreInput.value = "";
+    scoreInput.dispatchEvent(new window.Event("input"));
+    expect(clearBtn.classList.contains("hidden")).toBe(true);
+
+    // With value, clearBtn should be visible
+    scoreInput.value = "45";
+    scoreInput.dispatchEvent(new window.Event("input"));
+    expect(clearBtn.classList.contains("hidden")).toBe(false);
+
+    // Clicking clearBtn clears input and refocuses
+    clearBtn.click();
+    expect(scoreInput.value).toBe("");
+    expect(clearBtn.classList.contains("hidden")).toBe(true);
+    expect(document.activeElement).toBe(scoreInput);
+  });
 });
