@@ -25,17 +25,7 @@
 **Learning:** When using visual predictive indicators like ghost progress bars, synchronizing their color with the specific target milestone grade (e.g., yellow for lower-tier passing grades C and D, cyan/accent for higher-tier grades B, A, A+) provides instant contextual cues that align directly with the user's focus and expectations.
 **Action:** Always map predictive visual elements to the exact contextual design system colors of their target outcome.
 
-## 2025-07-25 - Context-driven Interaction Hints with Focus-Within
+## 2025-07-22 - Focus-conditional Keyboard Hints and Interactive Click Feedback
 
-**Learning:** Adding helpful interaction helper hints like `[SHIFT + ↕ TO ±10]` next to primary input labels dramatically reduces keyboard-navigation friction. By coupling focus-within triggers with CSS transition/opacity, we keep the UI uncluttered until the moment of focus, presenting helpful hints contextually.
-**Action:** Use CSS `:focus-within` on parent containers to reveal context-specific keyboard layout reminders, and keep them hidden visually (but accessible or clean) when not in active use.
-
-## 2025-07-30 - Multi-Element Transient Feedback and State Integrity
-
-**Learning:** When transient action feedback (e.g., successful clipboard copy feedback) is shown across multiple elements in the UI (e.g., both a dynamic button and a static keyboard shortcut helper text), we must ensure that all elements receive synchronized state updates simultaneously. Standardizing a centralized timeout/timer block prevents dangling states and keeps the ARIA labels and text content in sync.
-**Action:** Always clean up active feedback timeout registers and restore the original text/ARIA attributes across all synchronized feedback elements immediately upon any new user input.
-
-## 2025-08-05 - Inline Clear Button Micro-UX
-
-**Learning:** Implementing an inline clear button (`#clear-btn`) inside a relative `.input-wrapper` container offers an incredibly satisfying, one-click way for users to reset their numeric score input. By ensuring it remains completely hidden until a value exists, and automatically returning focus back to the input upon click, user flow is kept continuous and smooth.
-**Action:** Use absolute positioning and standard overlay techniques to add a subtle clear button to text/number inputs, ensuring it uses `aria-label` and `title` to maintain accessibility for screen reader and keyboard-only users.
+**Learning:** Teaching keyboard shortcuts natively inside form labels using focus-conditional (`:focus-within`) hints keeps the aesthetic minimal and clean, while helping keyboard power-users discover advanced controls. Additionally, tactile visual click feedback on primary buttons (such as `#btn`) bridges physical interaction and visual results.
+**Action:** For keyboard-friendly forms, use `:focus-within` on the parent container to show keyboard hints in input labels, and apply standard pulse animations to primary trigger buttons.

@@ -63,33 +63,15 @@
         margin-bottom: 8px;
         text-transform: uppercase;
       }
-      .label-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 8px;
-      }
-      .label-container label {
-        margin-bottom: 0;
-      }
-      .shift-hint {
-        font-size: 0.7rem;
-        color: var(--dim);
-        text-transform: uppercase;
+      .focus-hint {
         opacity: 0;
-        visibility: hidden;
-        transition:
-          opacity 0.3s ease,
-          visibility 0.3s ease;
+        color: var(--dim);
+        font-size: 0.7rem;
+        transition: opacity 0.3s ease;
+        text-transform: uppercase;
       }
-      .input-group:focus-within .shift-hint {
+      .input-group:focus-within .focus-hint {
         opacity: 1;
-        visibility: visible;
-      }
-      .input-wrapper {
-        position: relative;
-        width: 100%;
-        margin-bottom: 5px;
       }
       input {
         width: 100%;
@@ -398,40 +380,27 @@
       </div>
       <h1>Grade Calculator</h1>
       <div class="input-group">
-        <div class="label-container">
-          <label for="score">
-            Score (0-100)
-            <span style="color: var(--pink)" aria-hidden="true">*</span>
-          </label>
-          <span class="shift-hint input-hint" aria-hidden="true"
-            >[SHIFT + ↕ TO ±10]</span
+        <label for="score">
+          <span
+            >Score (0-100)
+            <span class="focus-hint">[SHIFT + ↕ TO ±10]</span></span
           >
-        </div>
-        <div class="input-wrapper">
-          <input
-            type="number"
-            id="score"
-            min="0"
-            max="100"
-            step="any"
-            inputmode="decimal"
-            enterkeyhint="done"
-            placeholder="e.g. 85"
-            aria-describedby="err"
-            aria-invalid="false"
-            autofocus
-            required
-          />
-          <button
-            id="clear-btn"
-            type="button"
-            class="hidden"
-            aria-label="Clear score input"
-            title="Clear score input"
-          >
-            ×
-          </button>
-        </div>
+          <span style="color: var(--pink)" aria-hidden="true">*</span>
+        </label>
+        <input
+          type="number"
+          id="score"
+          min="0"
+          max="100"
+          step="any"
+          inputmode="decimal"
+          enterkeyhint="done"
+          placeholder="e.g. 85"
+          aria-describedby="err"
+          aria-invalid="false"
+          autofocus
+          required
+        />
         <div class="stability-bar">
           <div
             id="stability-ghost"
@@ -931,18 +900,9 @@
         }
       });
 
-      clearBtn.addEventListener("click", () => {
-        triggerPulse(clearBtn);
-        updateInput("");
-      });
-
       btn.addEventListener("click", () => {
         triggerPulse(btn);
         validate(true);
-      });
-
-      clearBtn.addEventListener("click", () => {
-        updateInput("");
       });
 
       copyBtn.addEventListener("click", () => {
