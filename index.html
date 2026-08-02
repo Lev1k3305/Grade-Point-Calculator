@@ -931,6 +931,11 @@
         }
       });
 
+      clearBtn.addEventListener("click", () => {
+        triggerPulse(clearBtn);
+        updateInput("");
+      });
+
       btn.addEventListener("click", () => {
         triggerPulse(btn);
         validate(true);
