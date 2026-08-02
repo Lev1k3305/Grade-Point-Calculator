@@ -785,4 +785,59 @@ describe("Grade Calculation Logic", () => {
     expect(copyBtn.textContent).toBe("[COPY]");
     expect(copyShortcut.textContent).toBe("[C] COPY [A]");
   });
+
+  describe("Clear Button UX", () => {
+    it("renders the clear button with correct accessibility attributes", () => {
+      const { document } = window;
+      const clearBtn = document.getElementById("clear-btn");
+      expect(clearBtn).not.toBeNull();
+      expect(clearBtn.getAttribute("aria-label")).toBe("Clear score input");
+      expect(clearBtn.getAttribute("title")).toBe("Clear score input");
+    });
+
+    it("toggles the clear button visibility based on whether input is empty", () => {
+      const { document } = window;
+      const scoreInput = document.getElementById("score");
+      const clearBtn = document.getElementById("clear-btn");
+
+      // Initially empty (or loaded from localStorage, but we assume empty/reset here)
+      scoreInput.value = "";
+      scoreInput.dispatchEvent(new window.Event("input"));
+      expect(clearBtn.classList.contains("hidden")).toBe(true);
+
+      // Typing a value
+      scoreInput.value = "45";
+      scoreInput.dispatchEvent(new window.Event("input"));
+      expect(clearBtn.classList.contains("hidden")).toBe(false);
+
+      // Clearing the input
+      scoreInput.value = "";
+      scoreInput.dispatchEvent(new window.Event("input"));
+      expect(clearBtn.classList.contains("hidden")).toBe(true);
+    });
+
+    it("clears input, resets validation, and focuses input when clicked", () => {
+      const { document } = window;
+      const scoreInput = document.getElementById("score");
+      const clearBtn = document.getElementById("clear-btn");
+      const res = document.getElementById("res");
+
+      // Polyfill/mock animate
+      clearBtn.animate = vi.fn();
+
+      scoreInput.value = "75";
+      scoreInput.dispatchEvent(new window.Event("input"));
+      expect(res.textContent).toBe("B");
+      expect(clearBtn.classList.contains("hidden")).toBe(false);
+
+      // Click clear button
+      clearBtn.click();
+
+      expect(scoreInput.value).toBe("");
+      expect(res.textContent).toBe("--");
+      expect(clearBtn.classList.contains("hidden")).toBe(true);
+      expect(document.activeElement).toBe(scoreInput);
+      expect(clearBtn.animate).toHaveBeenCalled();
+    });
+  });
 });

@@ -86,14 +86,47 @@
         opacity: 1;
         visibility: visible;
       }
+      .input-wrapper {
+        position: relative;
+        width: 100%;
+        margin-bottom: 5px;
+      }
+      .clear-btn {
+        position: absolute;
+        right: 1px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        color: var(--dim);
+        font-family: inherit;
+        font-size: 1.2rem;
+        padding: 0 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        transition: all 0.3s ease;
+      }
+      .clear-btn:hover {
+        color: var(--pink);
+        text-shadow: 0 0 5px var(--pink);
+      }
+      .clear-btn:focus-visible {
+        outline: 1px solid var(--accent);
+        outline-offset: -2px;
+        color: var(--accent);
+        text-shadow: 0 0 5px var(--accent);
+      }
       input {
         width: 100%;
         background: var(--bg);
         border: 1px solid var(--border);
         padding: 12px;
+        padding-right: 40px;
         color: #fff;
         font-family: inherit;
-        margin-bottom: 5px;
       }
       /* Hide spin buttons */
       input::-webkit-outer-spin-button,
@@ -380,20 +413,30 @@
             >[SHIFT + ↕ TO ±10]</span
           >
         </div>
-        <input
-          type="number"
-          id="score"
-          min="0"
-          max="100"
-          step="any"
-          inputmode="decimal"
-          enterkeyhint="done"
-          placeholder="e.g. 85"
-          aria-describedby="err"
-          aria-invalid="false"
-          autofocus
-          required
-        />
+        <div class="input-wrapper">
+          <input
+            type="number"
+            id="score"
+            min="0"
+            max="100"
+            step="any"
+            inputmode="decimal"
+            enterkeyhint="done"
+            placeholder="e.g. 85"
+            aria-describedby="err"
+            aria-invalid="false"
+            autofocus
+            required
+          />
+          <button
+            id="clear-btn"
+            class="clear-btn hidden"
+            aria-label="Clear score input"
+            title="Clear score input"
+          >
+            &times;
+          </button>
+        </div>
         <div class="stability-bar">
           <div
             id="stability-ghost"
@@ -488,6 +531,7 @@
       const goalShortcut = document.getElementById("goal-shortcut");
       const resetShortcut = document.getElementById("reset-shortcut");
       const stabilityGhost = document.getElementById("stability-ghost");
+      const clearBtn = document.getElementById("clear-btn");
 
       let currentNextGoal = null;
       let isAlreadyCopied = false;
@@ -590,6 +634,7 @@
         }
 
         if (val === "") {
+          clearBtn.classList.add("hidden");
           if (isExplicitSubmit) {
             err.textContent = "SYSTEM_ERROR: Score is required";
             scoreInput.setAttribute("aria-invalid", "true");
@@ -619,6 +664,7 @@
             stabilityFill.style.width = "0%";
           }
         } else if (val < 0 || val > 100) {
+          clearBtn.classList.remove("hidden");
           err.textContent = "SYSTEM_ERROR: Range 0-100 only";
           scoreInput.setAttribute("aria-invalid", "true");
           if (!wasInvalid) triggerShake(scoreInput);
@@ -632,6 +678,7 @@
           copyBtn.classList.add("hidden");
           stabilityFill.style.width = "0%";
         } else {
+          clearBtn.classList.remove("hidden");
           err.textContent = "";
           scoreInput.setAttribute("aria-invalid", "false");
           btn.disabled = false;
@@ -887,6 +934,11 @@
         if (currentNextGoal) {
           updateInput(currentNextGoal.limit);
         }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        triggerPulse(clearBtn);
+        updateInput("");
       });
 
       btn.addEventListener("click", () => {
