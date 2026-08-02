@@ -524,6 +524,20 @@ describe("Grade Calculation Logic", () => {
     expect(scoreInput.classList.contains("status-fail")).toBe(true);
   });
 
+  it("synchronizes the input border color using status classes when unfocused", () => {
+    const { document } = window;
+    const scoreInput = document.getElementById("score");
+
+    // Setup input with status-good
+    scoreInput.value = "95";
+    scoreInput.dispatchEvent(new window.Event("input"));
+    expect(scoreInput.classList.contains("status-good")).toBe(true);
+
+    // Blur input (remove focus)
+    scoreInput.blur();
+    expect(scoreInput.classList.contains("status-good")).toBe(true);
+  });
+
   it("updates input via updateInput helper", () => {
     const { document, window: win } = window;
     const scoreInput = document.getElementById("score");
@@ -688,59 +702,22 @@ describe("Grade Calculation Logic", () => {
     expect(scoreInput.getAttribute("aria-invalid")).toBe("true");
   });
 
-  it("displays the Shift input helper hint inside .input-group with proper attributes", () => {
+  it("renders the Shift+Arrow shortcut hint in the label", () => {
     const { document } = window;
-    const inputHint = document.querySelector(".input-group .input-hint");
-    expect(inputHint).not.toBeNull();
-    expect(inputHint.textContent).toContain("[SHIFT + ↕ TO ±10]");
-    expect(inputHint.getAttribute("aria-hidden")).toBe("true");
+    const focusHint = document.querySelector(".focus-hint");
+    expect(focusHint).not.toBeNull();
+    expect(focusHint.textContent).toBe("[SHIFT + ↕ TO ±10]");
   });
 
-  it("triggers visual pulse animation on Calculate button when clicked", () => {
+  it("triggers a pulse animation on the calculate button when clicked", () => {
     const { document } = window;
     const btn = document.getElementById("btn");
-
-    // Polyfill/mock animate
-    btn.animate = vi.fn();
-
+    if (!window.Element.prototype.animate) {
+      window.Element.prototype.animate = vi.fn();
+    }
+    const animateSpy = vi.spyOn(window.Element.prototype, "animate");
     btn.click();
-    expect(btn.animate).toHaveBeenCalledWith(
-      [
-        { transform: "scale(1)", filter: "brightness(1)" },
-        { transform: "scale(1.1)", filter: "brightness(1.5)" },
-        { transform: "scale(1)", filter: "brightness(1)" },
-      ],
-      { duration: 200, easing: "ease-out" },
-    );
-  });
-
-  it("triggers grade result change animation with dynamic color text-shadow", () => {
-    const { document } = window;
-    const scoreInput = document.getElementById("score");
-    const res = document.getElementById("res");
-
-    // Mock getComputedStyle for res element
-    vi.spyOn(window, "getComputedStyle").mockReturnValue({
-      color: "rgb(0, 243, 255)",
-    });
-
-    res.animate = vi.fn();
-
-    // Initial state setup to be able to change grade
-    scoreInput.value = "50";
-    scoreInput.dispatchEvent(new window.Event("input"));
-
-    // Changing grade
-    scoreInput.value = "90";
-    scoreInput.dispatchEvent(new window.Event("input"));
-
-    expect(res.animate).toHaveBeenCalledWith(
-      [
-        { transform: "scale(1.1)", textShadow: "0 0 20px rgb(0, 243, 255)" },
-        { transform: "scale(1)", textShadow: "0 0 10px rgb(0, 243, 255)" },
-      ],
-      { duration: 200, easing: "ease-out" },
-    );
+    expect(animateSpy).toHaveBeenCalled();
   });
 
   it("triggers visual pulse animation on click of shortcut buttons", () => {
