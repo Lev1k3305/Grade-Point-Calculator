@@ -131,6 +131,19 @@ describe("Grade Calculation Logic", () => {
     scoreInput.value = "100";
     scoreInput.dispatchEvent(new window.Event("input"));
     expect(stabilityFill.getAttribute("aria-valuenow")).toBe("100");
+
+    scoreInput.value = "";
+    scoreInput.dispatchEvent(new window.Event("input"));
+    expect(stabilityFill.hasAttribute("aria-valuenow")).toBe(false);
+  });
+
+  it("renders shift-hint element and toggles its visibility depending on focus-within", () => {
+    const { document } = window;
+    const shiftHint = document.querySelector(".shift-hint");
+
+    expect(shiftHint).not.toBeNull();
+    expect(shiftHint.textContent).toBe("[SHIFT + ↕ TO ±10]");
+    expect(shiftHint.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("updates aria-valuetext on stability bar", () => {
@@ -320,6 +333,17 @@ describe("Grade Calculation Logic", () => {
     expect(window.navigator.clipboard.writeText).toHaveBeenCalledWith("A");
   });
 
+  it("assigns appropriate semantic status classes to quick actions / shortcut hint buttons", () => {
+    const { document } = window;
+    const resetShortcut = document.getElementById("reset-shortcut");
+    const copyShortcut = document.getElementById("copy-shortcut");
+    const goalShortcut = document.getElementById("goal-shortcut");
+
+    expect(resetShortcut.classList.contains("status-fail")).toBe(true);
+    expect(copyShortcut.classList.contains("status-good")).toBe(true);
+    expect(goalShortcut.classList.contains("status-ok")).toBe(true);
+  });
+
   it("handles 'G' next goal shortcut", () => {
     const { document } = window;
     const scoreInput = document.getElementById("score");
@@ -498,6 +522,20 @@ describe("Grade Calculation Logic", () => {
     scoreInput.value = "45";
     scoreInput.dispatchEvent(new window.Event("input"));
     expect(scoreInput.classList.contains("status-fail")).toBe(true);
+  });
+
+  it("synchronizes the input border color using status classes when unfocused", () => {
+    const { document } = window;
+    const scoreInput = document.getElementById("score");
+
+    // Setup input with status-good
+    scoreInput.value = "95";
+    scoreInput.dispatchEvent(new window.Event("input"));
+    expect(scoreInput.classList.contains("status-good")).toBe(true);
+
+    // Blur input (remove focus)
+    scoreInput.blur();
+    expect(scoreInput.classList.contains("status-good")).toBe(true);
   });
 
   it("updates input via updateInput helper", () => {

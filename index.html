@@ -78,9 +78,31 @@
         background: var(--bg);
         border: 1px solid var(--border);
         padding: 12px;
+        padding-right: 35px;
         color: #fff;
         font-family: inherit;
-        margin-bottom: 5px;
+      }
+      #clear-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        color: var(--pink);
+        font-family: inherit;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        padding: 4px;
+        line-height: 1;
+        transition: color 0.3s ease;
+      }
+      #clear-btn:hover {
+        color: #fff;
+      }
+      #clear-btn:focus-visible {
+        outline: 1px solid var(--accent);
       }
       /* Hide spin buttons */
       input::-webkit-outer-spin-button,
@@ -96,19 +118,28 @@
         border-color: var(--accent);
         box-shadow: 0 0 10px var(--accent);
       }
+      input.status-good {
+        border-color: var(--accent);
+      }
       input.status-good:focus {
         border-color: var(--accent);
         box-shadow: 0 0 10px var(--accent);
+      }
+      input.status-ok {
+        border-color: #f1c40f;
       }
       input.status-ok:focus {
         border-color: #f1c40f;
         box-shadow: 0 0 10px #f1c40f;
       }
+      input.status-fail {
+        border-color: var(--pink);
+      }
       input.status-fail:focus {
         border-color: var(--pink);
         box-shadow: 0 0 10px var(--pink);
       }
-      input:invalid {
+      input[aria-invalid="true"] {
         border-color: var(--pink);
       }
       .stability-bar {
@@ -203,17 +234,20 @@
         text-transform: uppercase;
         transition: all 0.3s ease;
       }
-      .btn:hover {
+      .btn:not(:disabled):hover {
         background: var(--pink);
         color: #fff;
         box-shadow: 0 0 10px var(--pink);
       }
-      .btn:active {
+      .btn:not(:disabled):active {
         transform: scale(0.98);
       }
       .btn:disabled {
         cursor: not-allowed;
         opacity: 0.5;
+        background: transparent;
+        color: var(--pink);
+        box-shadow: none;
       }
       .btn:focus-visible {
         outline: 2px solid var(--accent);
@@ -394,7 +428,7 @@
         <p id="err" class="error" role="alert"></p>
       </div>
       <button class="btn" id="btn">Calculate</button>
-      <div class="shortcuts" aria-label="Quick actions">
+      <div class="shortcuts" role="group" aria-label="Quick actions">
         <button
           id="calc-shortcut"
           class="status-link"
@@ -406,7 +440,7 @@
         </button>
         <button
           id="copy-shortcut"
-          class="status-link hidden"
+          class="status-link status-good hidden"
           aria-label="Press C to copy grade"
           title="Press C to copy grade"
           aria-keyshortcuts="c"
@@ -415,7 +449,7 @@
         </button>
         <button
           id="goal-shortcut"
-          class="status-link hidden"
+          class="status-link status-ok hidden"
           aria-label="Press G to reach next goal"
           title="Press G to reach next goal"
           aria-keyshortcuts="g"
@@ -424,7 +458,7 @@
         </button>
         <button
           id="reset-shortcut"
-          class="status-link"
+          class="status-link status-fail"
           aria-label="Press Escape to reset"
           title="Press Escape to reset"
           aria-keyshortcuts="Escape"
@@ -461,9 +495,11 @@
       const goalShortcut = document.getElementById("goal-shortcut");
       const resetShortcut = document.getElementById("reset-shortcut");
       const stabilityGhost = document.getElementById("stability-ghost");
+      const clearBtn = document.getElementById("clear-btn");
 
       let currentNextGoal = null;
       let isAlreadyCopied = false;
+      let copyTimeoutId = null;
 
       const triggerShake = (el) => {
         if (el && el.animate) {
@@ -556,8 +592,13 @@
         isAlreadyCopied = false;
         copyBtn.textContent = "[COPY]";
         copyBtn.setAttribute("aria-label", "Copy grade to clipboard");
+        if (copyTimeoutId) {
+          clearTimeout(copyTimeoutId);
+          copyTimeoutId = null;
+        }
 
         if (val === "") {
+          clearBtn.classList.add("hidden");
           if (isExplicitSubmit) {
             err.textContent = "SYSTEM_ERROR: Score is required";
             scoreInput.setAttribute("aria-invalid", "true");
@@ -565,6 +606,7 @@
             res.textContent = "--";
             res.setAttribute("aria-label", "Grade: None");
             stabilityFill.removeAttribute("aria-valuetext");
+            stabilityFill.removeAttribute("aria-valuenow");
             status.textContent = "";
             copyBtn.classList.add("hidden");
             copyShortcut.classList.add("hidden");
@@ -578,6 +620,7 @@
             res.textContent = "--";
             res.setAttribute("aria-label", "Grade: None");
             stabilityFill.removeAttribute("aria-valuetext");
+            stabilityFill.removeAttribute("aria-valuenow");
             status.textContent = "";
             copyBtn.classList.add("hidden");
             copyShortcut.classList.add("hidden");
@@ -585,6 +628,7 @@
             stabilityFill.style.width = "0%";
           }
         } else if (val < 0 || val > 100) {
+          clearBtn.classList.remove("hidden");
           err.textContent = "SYSTEM_ERROR: Range 0-100 only";
           scoreInput.setAttribute("aria-invalid", "true");
           if (!wasInvalid) triggerShake(scoreInput);
@@ -593,10 +637,12 @@
           res.textContent = "--";
           res.setAttribute("aria-label", "Grade: None");
           stabilityFill.removeAttribute("aria-valuetext");
+          stabilityFill.removeAttribute("aria-valuenow");
           status.textContent = "";
           copyBtn.classList.add("hidden");
           stabilityFill.style.width = "0%";
         } else {
+          clearBtn.classList.remove("hidden");
           err.textContent = "";
           scoreInput.setAttribute("aria-invalid", "false");
           btn.disabled = false;
@@ -617,8 +663,18 @@
           res.setAttribute("aria-label", `Grade: ${humanGrade}`);
 
           if (grade !== oldGrade && grade !== "--" && res.animate) {
+            const computedColor = window.getComputedStyle(res).color;
             res.animate(
-              [{ transform: "scale(1.1)" }, { transform: "scale(1)" }],
+              [
+                {
+                  transform: "scale(1.1)",
+                  textShadow: `0 0 20px ${computedColor}`,
+                },
+                {
+                  transform: "scale(1)",
+                  textShadow: `0 0 10px ${computedColor}`,
+                },
+              ],
               {
                 duration: 200,
                 easing: "ease-out",
@@ -854,6 +910,9 @@
         const computedColor = window.getComputedStyle(res).color;
         navigator.clipboard.writeText(res.textContent).then(() => {
           isAlreadyCopied = true;
+          if (copyTimeoutId) {
+            clearTimeout(copyTimeoutId);
+          }
           if (res.animate) {
             res.animate(
               [
@@ -876,16 +935,28 @@
 
           const originalText = copyBtn.textContent;
           const originalAria = copyBtn.getAttribute("aria-label");
+          const originalShortcutText = copyShortcut.textContent;
+          const originalShortcutAria = copyShortcut.getAttribute("aria-label");
+
           copyBtn.textContent = "[COPIED]";
           copyBtn.setAttribute("aria-label", "Copied to clipboard");
+          copyShortcut.textContent = "[C] COPIED";
+          copyShortcut.setAttribute("aria-label", "Grade copied to clipboard");
 
-          setTimeout(() => {
+          copyTimeoutId = setTimeout(() => {
             copyBtn.textContent = originalText;
+            copyShortcut.textContent = originalShortcutText;
             isAlreadyCopied = false;
+            copyTimeoutId = null;
             if (originalAria) {
               copyBtn.setAttribute("aria-label", originalAria);
             } else {
               copyBtn.removeAttribute("aria-label");
+            }
+            if (originalShortcutAria) {
+              copyShortcut.setAttribute("aria-label", originalShortcutAria);
+            } else {
+              copyShortcut.removeAttribute("aria-label");
             }
           }, 1500);
         });
