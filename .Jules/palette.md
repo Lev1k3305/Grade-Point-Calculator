@@ -27,5 +27,10 @@
 
 ## 2025-07-22 - Focus-conditional Keyboard Hints and Interactive Click Feedback
 
-**Learning:** Teaching keyboard shortcuts natively inside form labels using focus-conditional (`:focus-within`) hints keeps the aesthetic minimal and clean, while helping keyboard power-users discover advanced controls. Additionally, tactile visual click feedback on primary buttons (such as `#btn`) bridges physical interaction and visual results.
-**Action:** For keyboard-friendly forms, use `:focus-within` on the parent container to show keyboard hints in input labels, and apply standard pulse animations to primary trigger buttons.
+**Learning:** Adding helpful interaction helper hints like `[SHIFT + ↕ TO ±10]` next to primary input labels dramatically reduces keyboard-navigation friction. By coupling focus-within triggers with CSS transition/opacity, we keep the UI uncluttered until the moment of focus, presenting helpful hints contextually.
+**Action:** Use CSS `:focus-within` on parent containers to reveal context-specific keyboard layout reminders, and keep them hidden visually (but accessible or clean) when not in active use.
+
+## 2025-07-28 - Unified Tactile Clicks on Shortcut Links
+
+**Learning:** When physical keyboard shortcut keydowns trigger visually appealing tactile transitions (such as `triggerPulse`), ensuring that standard mouse and touch clicks on those same shortcut links trigger the exact same visual animations unifies the interaction model and makes the overall experience feel cohesive and extremely responsive across all devices.
+**Action:** Always map mouse/touch click events on helper links to the same tactile response triggers used for keyboard-driven events.
