@@ -91,42 +91,36 @@
         width: 100%;
         margin-bottom: 5px;
       }
-      .clear-btn {
-        position: absolute;
-        right: 1px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: transparent;
-        border: none;
-        color: var(--dim);
-        font-family: inherit;
-        font-size: 1.2rem;
-        padding: 0 12px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        transition: all 0.3s ease;
-      }
-      .clear-btn:hover {
-        color: var(--pink);
-        text-shadow: 0 0 5px var(--pink);
-      }
-      .clear-btn:focus-visible {
-        outline: 1px solid var(--accent);
-        outline-offset: -2px;
-        color: var(--accent);
-        text-shadow: 0 0 5px var(--accent);
-      }
       input {
         width: 100%;
         background: var(--bg);
         border: 1px solid var(--border);
         padding: 12px;
-        padding-right: 40px;
+        padding-right: 35px;
         color: #fff;
         font-family: inherit;
+      }
+      #clear-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        color: var(--pink);
+        font-family: inherit;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        padding: 4px;
+        line-height: 1;
+        transition: color 0.3s ease;
+      }
+      #clear-btn:hover {
+        color: #fff;
+      }
+      #clear-btn:focus-visible {
+        outline: 1px solid var(--accent);
       }
       /* Hide spin buttons */
       input::-webkit-outer-spin-button,
@@ -430,11 +424,12 @@
           />
           <button
             id="clear-btn"
-            class="clear-btn hidden"
+            type="button"
+            class="hidden"
             aria-label="Clear score input"
             title="Clear score input"
           >
-            &times;
+            ×
           </button>
         </div>
         <div class="stability-bar">
@@ -944,6 +939,10 @@
       btn.addEventListener("click", () => {
         triggerPulse(btn);
         validate(true);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        updateInput("");
       });
 
       copyBtn.addEventListener("click", () => {
